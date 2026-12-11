@@ -6,9 +6,18 @@ import CoreLocation
 @available(iOS 13.0, *)
 final class BaatoSwiftTests: XCTestCase {
     var bag = Set<AnyCancellable>()
+
+    /// Live API tests read their configuration from the environment.
+    /// Run with: `BAATO_LIVE_TESTS=<value> swift test`
+    private func liveConfiguration() throws -> String {
+        guard let value = ProcessInfo.processInfo.environment["BAATO_LIVE_TESTS"], !value.isEmpty else {
+            throw XCTSkip("Set BAATO_LIVE_TESTS to run the live API tests")
+        }
+        return value
+    }
     
     func testExample() throws {
-        BaatoSwift.configure(configure: Configuration(mode: .live, key: ""))
+        BaatoSwift.configure(configure: Configuration(mode: .live, key: try liveConfiguration()))
         
 //        try testReverse()
         try testSearch()
@@ -47,7 +56,7 @@ final class BaatoSwiftTests: XCTestCase {
     }
     
     func testSearchNearby() throws {
-        BaatoSwift.configure(configure: Configuration(mode: .live, key: ""))
+        BaatoSwift.configure(configure: Configuration(mode: .live, key: try liveConfiguration()))
         var places = [BaatoPlaceModel]()
         var errorRes: Error?
         
@@ -178,7 +187,7 @@ final class BaatoSwiftTests: XCTestCase {
     }
     
     func testMapboxDirections() throws {
-        BaatoSwift.configure(configure: Configuration(mode: .live, key: ""))
+        BaatoSwift.configure(configure: Configuration(mode: .live, key: try liveConfiguration()))
         var places: Data?
         var errorRes: Error?
         

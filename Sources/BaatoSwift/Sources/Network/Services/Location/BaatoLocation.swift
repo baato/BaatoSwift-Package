@@ -13,8 +13,6 @@ import CoreLocation
 @available(iOS 13.0, *)
 @available(macOS 10.15, *)
 public class BaatoLocation {
-    var cancellable: AnyCancellable?
-    var bag = Set<AnyCancellable>()
     
     public func search(query: String, limit: Int = 7, type: String? = nil, radius: Int? = nil, userCoordinate: CLLocationCoordinate2D? = nil) -> AnyPublisher<[BaatoLocationModel], Error> {
         var params: [String: Any] = ["key": BaatoNetwork.configuration?.key ?? "", "q": query, "limit": limit]
@@ -37,7 +35,7 @@ public class BaatoLocation {
         }
  
         return Future<[BaatoLocationModel], Error> { promise in
-            self.cancellable = SwiftNetworking.dataRequest(router: BaatoLocationAPI.search(params)).parse().sink { completion in
+            SwiftNetworking.dataRequest(router: BaatoLocationAPI.search(params)).parse().sinkUntilCompletion { completion in
                    switch completion {
                    case .finished:
                       break
@@ -57,7 +55,7 @@ public class BaatoLocation {
     
     public func search(query: String, limit: Int = 7, type: String? = nil, radius: Int? = nil, userCoordinate: CLLocationCoordinate2D? = nil, onComplete: @escaping ([BaatoLocationModel]) -> Void,  onError:  @escaping (Error) -> Void) {
 
-        search(query: query, limit: limit, type: type, radius: radius, userCoordinate: userCoordinate).sink { errorCompletetion in
+        search(query: query, limit: limit, type: type, radius: radius, userCoordinate: userCoordinate).sinkUntilCompletion { errorCompletetion in
             switch errorCompletetion {
             case .failure(let error):
                 onError(error)
@@ -66,7 +64,7 @@ public class BaatoLocation {
             }
         } receiveValue: { data in
             onComplete(data)
-        }.store(in: &bag)
+        }
 
     }
 
@@ -84,7 +82,7 @@ public class BaatoLocation {
         }
         
         return Future<[BaatoPlaceModel], Error> { promise in
-            self.cancellable = SwiftNetworking.dataRequest(router: BaatoLocationAPI.reverseGeocode(params)).parse().sink { completion in
+            SwiftNetworking.dataRequest(router: BaatoLocationAPI.reverseGeocode(params)).parse().sinkUntilCompletion { completion in
                    switch completion {
                    case .finished:
                       break
@@ -103,7 +101,7 @@ public class BaatoLocation {
     }
     
     public func reverseGeocode(coordinate: CLLocationCoordinate2D, limit: Int = 1, radius: Double? = nil, onComplete: @escaping ([BaatoPlaceModel]) -> Void,  onError:  @escaping (Error) -> Void) {
-        reverseGeocode(coordinate: coordinate, limit: limit, radius: radius).sink { errorCompletetion in
+        reverseGeocode(coordinate: coordinate, limit: limit, radius: radius).sinkUntilCompletion { errorCompletetion in
             switch errorCompletetion {
             case .failure(let error):
                 onError(error)
@@ -112,7 +110,7 @@ public class BaatoLocation {
             }
         } receiveValue: { data in
             onComplete(data)
-        }.store(in: &bag)
+        }
     }
     
     public func placeDetails(placeId: Int, limit: Int = 1) -> AnyPublisher<[BaatoPlaceModel], Error> {
@@ -124,7 +122,7 @@ public class BaatoLocation {
             params["user_id"] = userId
         }
         return Future<[BaatoPlaceModel], Error> { promise in
-            self.cancellable = SwiftNetworking.dataRequest(router: BaatoLocationAPI.getPlaceDetail(params)).parse().sink { completion in
+            SwiftNetworking.dataRequest(router: BaatoLocationAPI.getPlaceDetail(params)).parse().sinkUntilCompletion { completion in
                    switch completion {
                    case .finished:
                       break
@@ -151,7 +149,7 @@ public class BaatoLocation {
             params["user_id"] = userId
         }
         return Future<[BaatoPlaceModel], Error> { promise in
-            self.cancellable = SwiftNetworking.dataRequest(router: BaatoLocationAPI.getPlaceDetail(params)).parse().sink { completion in
+            SwiftNetworking.dataRequest(router: BaatoLocationAPI.getPlaceDetail(params)).parse().sinkUntilCompletion { completion in
                    switch completion {
                    case .finished:
                       break
@@ -170,7 +168,7 @@ public class BaatoLocation {
     }
     
     public func placeDetailsForOsmID(osmId: Int, limit: Int = 1, onComplete: @escaping ([BaatoPlaceModel]) -> Void,  onError:  @escaping (Error) -> Void) {
-        placeDetailsForOsmID(osmId: osmId, limit: limit).sink { errorCompletetion in
+        placeDetailsForOsmID(osmId: osmId, limit: limit).sinkUntilCompletion { errorCompletetion in
             switch errorCompletetion {
             case .failure(let error):
                 onError(error)
@@ -179,11 +177,11 @@ public class BaatoLocation {
             }
         } receiveValue: { data in
             onComplete(data)
-        }.store(in: &bag)
+        }
     }
     
     public func placeDetails(placeId: Int, limit: Int = 1, onComplete: @escaping ([BaatoPlaceModel]) -> Void,  onError:  @escaping (Error) -> Void) {
-        placeDetails(placeId: placeId, limit: limit).sink { errorCompletetion in
+        placeDetails(placeId: placeId, limit: limit).sinkUntilCompletion { errorCompletetion in
             switch errorCompletetion {
             case .failure(let error):
                 onError(error)
@@ -192,7 +190,7 @@ public class BaatoLocation {
             }
         } receiveValue: { data in
             onComplete(data)
-        }.store(in: &bag)
+        }
     }
     
     public func nearBy(coordinate: CLLocationCoordinate2D, limit: Int = 20, type: String? = nil, radius: Int = 10, isSortByDistance: Bool? = nil, isOpen: Bool? = nil) -> AnyPublisher<[BaatoPlaceModel], Error> {
@@ -216,7 +214,7 @@ public class BaatoLocation {
         }
  
         return Future<[BaatoPlaceModel], Error> { promise in
-            self.cancellable = SwiftNetworking.dataRequest(router: BaatoLocationAPI.nearBy(params)).parse().sink { completion in
+            SwiftNetworking.dataRequest(router: BaatoLocationAPI.nearBy(params)).parse().sinkUntilCompletion { completion in
                    switch completion {
                    case .finished:
                       break
@@ -235,7 +233,7 @@ public class BaatoLocation {
     }
     
     public func nearBy(coordinate: CLLocationCoordinate2D, limit: Int = 20, type: String? = nil, radius: Int = 10, isSortByDistance: Bool? = nil, isOpen: Bool? = nil, onComplete: @escaping ([BaatoPlaceModel]) -> Void,  onError:  @escaping (Error) -> Void) {
-        nearBy(coordinate: coordinate, limit: limit, type: type, radius: radius, isSortByDistance: isSortByDistance, isOpen: isOpen).sink { errorCompletetion in
+        nearBy(coordinate: coordinate, limit: limit, type: type, radius: radius, isSortByDistance: isSortByDistance, isOpen: isOpen).sinkUntilCompletion { errorCompletetion in
             switch errorCompletetion {
             case .failure(let error):
                 onError(error)
@@ -244,7 +242,7 @@ public class BaatoLocation {
             }
         } receiveValue: { data in
             onComplete(data)
-        }.store(in: &bag)
+        }
 
     }
 }
